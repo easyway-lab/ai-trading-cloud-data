@@ -236,8 +236,14 @@ def fetch_akshare_em(config: dict[str, Any]) -> list[dict[str, Any]]:
 def fetch_akshare_sina(config: dict[str, Any]) -> list[dict[str, Any]]:
     if ak is None:
         raise RuntimeError("AKShare is not installed")
+    # Prefer the renamed API; retain compatibility with older AKShare versions.
+    sina_spot = getattr(ak, "stock_zh_a_spot_sina", None)
+    if not callable(sina_spot):
+        sina_spot = getattr(ak, "stock_zh_a_spot", None)
+    if not callable(sina_spot):
+        raise RuntimeError("AKShare Sina spot API is unavailable")
     frame = retry_frame(
-        ak.stock_zh_a_spot,
+        sina_spot,
         "AKShare Sina",
         int(config.get("source_retry_count", 3)),
     )
